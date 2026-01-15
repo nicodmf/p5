@@ -73,3 +73,11 @@ La syntaxe du playbook est vérifiée
 ```bash
 ansible-playbook --syntax-check deploy.yml
 ```
+
+### Étape 7 - Exécutez le playbook Ansible
+
+Les étapes fonctionne, le site est accessible http://192.168.1.50/
+
+```bash
+ansible-playbook -i hosts deploy.yml
+```
