@@ -9,14 +9,15 @@ which terraform && terraform --version
 which tofu && tofu --version
 ```
 
-## Étape 2 - Créez votre projet Terraform - option Docker
+## Étape 2 - Créez votre projet Terraform - option AWS local (via proxmox)
 ## Étape 3 - Configurez et déployez avec Terraform
 
 ### Commandes
 
 ```bash
 # Créer le répertoire du projet
-cd ex1
+mkdir ex1/terraform
+cd ex1/terraform
 # Vérifier et formater la syntaxe
 terraform fmt
 # Initialiser Terraform (télécharge les providers)
@@ -56,4 +57,11 @@ docker image ls | grep xxxx
 
 ```bash
 which ansible && ansible --version
+```
+
+### Étape 5 - ping avec ansible
+
+```bash
+cd ansible
+ansible all -i hosts -m ping
 ```
