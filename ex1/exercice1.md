@@ -65,3 +65,11 @@ which ansible && ansible --version
 cd ansible
 ansible all -i hosts -m ping
 ```
+
+### Étape 6 - Créez un playbook Ansible
+
+La syntaxe du playbook est vérifiée
+
+```bash
+ansible-playbook --syntax-check deploy.yml
+```
