@@ -1,0 +1,142 @@
+---
+# Service headless pour Kibana (requis pour StatefulSet)
+apiVersion: v1
+kind: Service
+metadata:
+  name: kibana-headless
+  namespace: elastic
+  labels:
+    app: kibana
+spec:
+  clusterIP: None
+  selector:
+    app: kibana
+  ports:
+    - name: http
+      port: 5601
+      targetPort: 5601
+
+---
+# Service global Kibana avec load balancing et sticky sessions
+apiVersion: v1
+kind: Service
+metadata:
+  name: kibana
+  namespace: elastic
+  labels:
+    app: kibana
+spec:
+  type: NodePort
+  sessionAffinity: ClientIP
+  sessionAffinityConfig:
+    clientIP:
+      timeoutSeconds: 3600
+  selector:
+    app: kibana
+  ports:
+    - name: http
+      port: 5601
+      targetPort: 5601
+      nodePort: 30561
+
+---
+# Service accès direct au pod Kibana 0
+apiVersion: v1
+kind: Service
+metadata:
+  name: kibana-0-svc
+  namespace: elastic
+  labels:
+    app: kibana
+    node: kibana-0
+spec:
+  type: NodePort
+  selector:
+    app: kibana
+    statefulset.kubernetes.io/pod-name: kibana-0
+  ports:
+    - name: http
+      port: 5601
+      targetPort: 5601
+      nodePort: 30562
+
+---
+# Service accès direct au pod Kibana 1
+apiVersion: v1
+kind: Service
+metadata:
+  name: kibana-1-svc
+  namespace: elastic
+  labels:
+    app: kibana
+    node: kibana-1
+spec:
+  type: NodePort
+  selector:
+    app: kibana
+    statefulset.kubernetes.io/pod-name: kibana-1
+  ports:
+    - name: http
+      port: 5601
+      targetPort: 5601
+      nodePort: 30563
+
+---
+# StatefulSet Kibana (2 replicas pour HA)
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: kibana
+  namespace: elastic
+  labels:
+    app: kibana
+spec:
+  serviceName: kibana-headless
+  replicas: 2
+  selector:
+    matchLabels:
+      app: kibana
+  template:
+    metadata:
+      labels:
+        app: kibana
+    spec:
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  app: kibana
+              topologyKey: kubernetes.io/hostname
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: node-role.kubernetes.io/control-plane
+                    operator: DoesNotExist
+      containers:
+        - name: kibana
+          image: docker.elastic.co/kibana/kibana:7.14.0
+          ports:
+            - containerPort: 5601
+              name: http
+          env:
+            - name: ELASTICSEARCH_HOSTS
+              value: "http://elasticsearch:9200"
+            - name: SERVER_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "250m"
+            limits:
+              memory: "1Gi"
+              cpu: "500m"
+          readinessProbe:
+            httpGet:
+              path: /api/status
+              port: 5601
+            initialDelaySeconds: 30
+            periodSeconds: 10

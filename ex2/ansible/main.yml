@@ -1,0 +1,11 @@
+---
+# Playbook principal - installe K8s, Portainer et la stack EK
+
+- name: Installation du cluster Kubernetes
+  import_playbook: site.yml
+
+- name: Déploiement de Portainer
+  import_playbook: deploy-portainer.yml
+
+- name: Déploiement de la stack EK
+  import_playbook: deploy-elk.yml

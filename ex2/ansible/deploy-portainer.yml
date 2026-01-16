@@ -1,0 +1,60 @@
+---
+# Playbook pour déployer Portainer sur Kubernetes
+
+- name: Déployer Portainer
+  hosts: master
+  become: false
+  tasks:
+    - name: Attendre que le cluster soit prêt
+      command: kubectl get nodes
+      register: nodes_status
+      until: nodes_status.stdout.find("NotReady") == -1
+      retries: 30
+      delay: 10
+
+    - name: Vérifier si local-path-provisioner existe
+      command: kubectl get storageclass local-path
+      register: sc_check
+      ignore_errors: yes
+
+    - name: Installer local-path-provisioner pour le stockage
+      command: kubectl apply -f https://raw.githubusercontent.com/rancher/local-path-provisioner/master/deploy/local-path-storage.yaml
+      when: sc_check.rc != 0
+
+    - name: Définir local-path comme StorageClass par défaut
+      command: kubectl patch storageclass local-path -p '{"metadata":{"annotations":{"storageclass.kubernetes.io/is-default-class":"true"}}}'
+      when: sc_check.rc != 0
+
+    - name: Copier le manifest Portainer sur le master
+      copy:
+        src: "../k8s/portainer.yml"
+        dest: "/home/{{ ansible_user }}/k8s/portainer.yml"
+        mode: '0644'
+
+    - name: Déployer Portainer
+      command: kubectl apply -f /home/{{ ansible_user }}/k8s/portainer.yml
+      register: deploy_result
+
+    - name: Afficher le résultat du déploiement
+      debug:
+        var: deploy_result.stdout_lines
+
+    - name: Attendre que Portainer soit prêt
+      command: kubectl get pods -n portainer -l app=portainer -o jsonpath='{.items[0].status.phase}'
+      register: portainer_status
+      until: portainer_status.stdout == "Running"
+      retries: 30
+      delay: 5
+
+    - name: Afficher les informations d'accès
+      debug:
+        msg:
+          - "=========================================="
+          - "   Portainer déployé avec succès"
+          - "=========================================="
+          - ""
+          - "PORTAINER:"
+          - "  HTTP:  http://{{ ansible_host }}:30900"
+          - "  HTTPS: https://{{ ansible_host }}:30943"
+          - ""
+          - "Premier accès : créer un compte admin"

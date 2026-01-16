@@ -1,0 +1,10 @@
+# Secrets Kubernetes (ne jamais commiter)
+*secret*.yml
+*secret*.yaml
+
+# Fichiers de configuration locaux
+kubeconfig
+*.kubeconfig
+
+# Fichiers temporaires de kustomize
+.kustomize/

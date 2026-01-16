@@ -1,0 +1,21 @@
+# Inventory généré par Terraform
+inventory.ini
+
+# Fichiers de retry Ansible
+*.retry
+
+# Fichiers de cache
+.cache/
+*.pyc
+__pycache__/
+
+# Fichiers de facts
+facts/
+
+# Logs
+*.log
+
+# Fichiers sensibles
+*vault_password*
+*.vault
+secrets.yml

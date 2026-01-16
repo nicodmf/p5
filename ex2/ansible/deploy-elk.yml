@@ -1,0 +1,84 @@
+---
+# Playbook pour déployer la stack EK sur Kubernetes
+
+- name: Déployer Elasticsearch et Kibana sur K8s
+  hosts: master
+  become: false
+  tasks:
+    - name: Attendre que le cluster soit prêt
+      command: kubectl get nodes
+      register: nodes_status
+      until: nodes_status.stdout.find("NotReady") == -1
+      retries: 30
+      delay: 10
+
+    - name: Vérifier si local-path-provisioner existe
+      command: kubectl get storageclass local-path
+      register: sc_check
+      ignore_errors: yes
+
+    - name: Installer local-path-provisioner pour le stockage
+      command: kubectl apply -f https://raw.githubusercontent.com/rancher/local-path-provisioner/master/deploy/local-path-storage.yaml
+      when: sc_check.rc != 0
+
+    - name: Définir local-path comme StorageClass par défaut
+      command: kubectl patch storageclass local-path -p '{"metadata":{"annotations":{"storageclass.kubernetes.io/is-default-class":"true"}}}'
+      when: sc_check.rc != 0
+
+    - name: Attendre que le provisioner soit prêt
+      command: kubectl get pods -n local-path-storage -o jsonpath='{.items[0].status.phase}'
+      register: provisioner_status
+      until: provisioner_status.stdout == "Running"
+      retries: 30
+      delay: 5
+      when: sc_check.rc != 0
+
+    - name: Copier les manifests K8s sur le master
+      copy:
+        src: "../k8s/"
+        dest: "/home/{{ ansible_user }}/k8s/"
+        mode: '0644'
+
+    - name: Déployer la stack EK avec kustomize
+      command: kubectl apply -k /home/{{ ansible_user }}/k8s/
+      register: deploy_result
+
+    - name: Afficher le résultat du déploiement
+      debug:
+        var: deploy_result.stdout_lines
+
+    - name: Attendre que Elasticsearch soit prêt
+      command: kubectl get pods -n elastic -l app=elasticsearch -o jsonpath='{.items[*].status.phase}'
+      register: es_status
+      until: es_status.stdout.split() | select('equalto', 'Running') | list | length == 2
+      retries: 60
+      delay: 10
+
+    - name: Attendre que Kibana soit prêt
+      command: kubectl get pods -n elastic -l app=kibana -o jsonpath='{.items[*].status.phase}'
+      register: kibana_status
+      until: "'Running' in kibana_status.stdout"
+      retries: 30
+      delay: 10
+
+    - name: Afficher les informations d'accès
+      debug:
+        msg:
+          - "=========================================="
+          - "   Stack EK déployée avec succès"
+          - "=========================================="
+          - ""
+          - "ELASTICSEARCH:"
+          - "  Global (load balanced + sticky): http://<NODE_IP>:30920"
+          - "  Node ES-0 direct:                http://<NODE_IP>:30921"
+          - "  Node ES-1 direct:                http://<NODE_IP>:30922"
+          - ""
+          - "KIBANA:"
+          - "  Global (load balanced + sticky): http://<NODE_IP>:30561"
+          - "  Node Kibana-0 direct:            http://<NODE_IP>:30562"
+          - "  Node Kibana-1 direct:            http://<NODE_IP>:30563"
+          - ""
+          - "Vérifier le cluster ES:"
+          - "  kubectl exec -n elastic elasticsearch-0 -- curl -s localhost:9200/_cluster/health?pretty"
+          - ""
+          - "IPs des nodes: {{ ansible_host }}, {{ hostvars[groups['workers'][0]]['ansible_host'] }}, {{ hostvars[groups['workers'][1]]['ansible_host'] }}"

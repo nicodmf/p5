@@ -1,0 +1,217 @@
+---
+# Playbook principal pour déployer un cluster Kubernetes
+
+- name: Installer les prérequis sur tous les noeuds
+  hosts: k8s_cluster
+  become: true
+  tasks:
+    - name: Mettre à jour les paquets
+      apt:
+        update_cache: yes
+        upgrade: dist
+
+    - name: Installer les paquets requis
+      apt:
+        name:
+          - apt-transport-https
+          - ca-certificates
+          - curl
+          - gnupg
+          - lsb-release
+        state: present
+
+    - name: Désactiver le swap
+      command: swapoff -a
+      changed_when: false
+
+    - name: Commenter swap dans /etc/fstab
+      replace:
+        path: /etc/fstab
+        regexp: '^([^#].*\sswap\s.*)$'
+        replace: '# \1'
+
+    - name: Charger les modules kernel requis
+      modprobe:
+        name: "{{ item }}"
+        state: present
+      loop:
+        - overlay
+        - br_netfilter
+
+    - name: Configurer les modules au boot
+      copy:
+        dest: /etc/modules-load.d/k8s.conf
+        content: |
+          overlay
+          br_netfilter
+
+    - name: Configurer sysctl pour Kubernetes
+      sysctl:
+        name: "{{ item.key }}"
+        value: "{{ item.value }}"
+        sysctl_file: /etc/sysctl.d/k8s.conf
+        reload: yes
+      loop:
+        - { key: 'net.bridge.bridge-nf-call-iptables', value: '1' }
+        - { key: 'net.bridge.bridge-nf-call-ip6tables', value: '1' }
+        - { key: 'net.ipv4.ip_forward', value: '1' }
+
+- name: Installer containerd
+  hosts: k8s_cluster
+  become: true
+  tasks:
+    - name: Créer le répertoire keyrings
+      file:
+        path: /etc/apt/keyrings
+        state: directory
+        mode: '0755'
+
+    - name: Télécharger la clé GPG Docker
+      shell: |
+        curl -fsSL https://download.docker.com/linux/debian/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+      args:
+        creates: /etc/apt/keyrings/docker.gpg
+
+    - name: Ajouter le repository Docker
+      copy:
+        dest: /etc/apt/sources.list.d/docker.list
+        content: |
+          deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/debian {{ ansible_distribution_release }} stable
+
+    - name: Installer containerd
+      apt:
+        name: containerd.io
+        state: present
+        update_cache: yes
+
+    - name: Créer le répertoire de config containerd
+      file:
+        path: /etc/containerd
+        state: directory
+
+    - name: Générer la config par défaut de containerd
+      shell: containerd config default > /etc/containerd/config.toml
+
+    - name: Activer SystemdCgroup dans containerd
+      replace:
+        path: /etc/containerd/config.toml
+        regexp: 'SystemdCgroup = false'
+        replace: 'SystemdCgroup = true'
+
+    - name: Redémarrer containerd
+      systemd:
+        name: containerd
+        state: restarted
+        enabled: yes
+        daemon_reload: yes
+
+    - name: Attendre que containerd soit prêt
+      pause:
+        seconds: 5
+
+- name: Installer Kubernetes
+  hosts: k8s_cluster
+  become: true
+  tasks:
+    - name: Créer le répertoire pour les keyrings
+      file:
+        path: /etc/apt/keyrings
+        state: directory
+        mode: '0755'
+
+    - name: Télécharger la clé GPG Kubernetes
+      shell: |
+        curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.29/deb/Release.key | gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+      args:
+        creates: /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+
+    - name: Ajouter le repository Kubernetes
+      copy:
+        dest: /etc/apt/sources.list.d/kubernetes.list
+        content: |
+          deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.29/deb/ /
+
+    - name: Installer kubeadm, kubelet, kubectl
+      apt:
+        name:
+          - kubeadm
+          - kubelet
+          - kubectl
+        state: present
+        update_cache: yes
+
+    - name: Marquer les paquets K8s pour ne pas être mis à jour
+      dpkg_selections:
+        name: "{{ item }}"
+        selection: hold
+      loop:
+        - kubeadm
+        - kubelet
+        - kubectl
+
+    - name: Activer kubelet
+      systemd:
+        name: kubelet
+        enabled: yes
+
+- name: Initialiser le cluster K8s sur le master
+  hosts: master
+  become: true
+  tasks:
+    - name: Vérifier si le cluster est déjà initialisé
+      stat:
+        path: /etc/kubernetes/admin.conf
+      register: k8s_init
+
+    - name: Initialiser le cluster Kubernetes
+      command: >
+        kubeadm init
+        --pod-network-cidr=10.244.0.0/16
+        --apiserver-advertise-address={{ ansible_host }}
+        --ignore-preflight-errors=NumCPU,Mem
+      when: not k8s_init.stat.exists
+      register: kubeadm_init
+
+    - name: Créer le répertoire .kube pour l'utilisateur
+      file:
+        path: "/home/{{ ansible_user }}/.kube"
+        state: directory
+        owner: "{{ ansible_user }}"
+        group: "{{ ansible_user }}"
+        mode: '0755'
+
+    - name: Copier admin.conf pour l'utilisateur
+      copy:
+        src: /etc/kubernetes/admin.conf
+        dest: "/home/{{ ansible_user }}/.kube/config"
+        remote_src: yes
+        owner: "{{ ansible_user }}"
+        group: "{{ ansible_user }}"
+        mode: '0600'
+
+    - name: Installer le réseau Flannel
+      become: false
+      command: kubectl apply -f https://raw.githubusercontent.com/flannel-io/flannel/master/Documentation/kube-flannel.yml
+      when: not k8s_init.stat.exists
+
+    - name: Générer la commande de join
+      command: kubeadm token create --print-join-command
+      register: join_command
+      changed_when: false
+
+    - name: Sauvegarder la commande de join
+      set_fact:
+        k8s_join_command: "{{ join_command.stdout }}"
+
+- name: Joindre les workers au cluster
+  hosts: workers
+  become: true
+  tasks:
+    - name: Vérifier si le node a déjà rejoint le cluster
+      stat:
+        path: /etc/kubernetes/kubelet.conf
+      register: kubelet_conf
+
+    - name: Joindre le cluster
+      command: "{{ hostvars[groups['master'][0]]['k8s_join_command'] }} --ignore-preflight-errors=NumCPU,Mem"
+      when: not kubelet_conf.stat.exists
