@@ -1,0 +1,144 @@
+<mxfile host="app.diagrams.net" modified="2026-01-16T00:00:00.000Z" agent="5.0" version="20.0.0" type="device">
+  <diagram id="architecture-ek" name="Architecture EK sur K8s">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="850" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- PROXMOX Container -->
+        <mxCell id="proxmox" value="PROXMOX (Terraform)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;verticalAlign=top;fontStyle=1;fontSize=14;spacingTop=5;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="1000" height="400" as="geometry" />
+        </mxCell>
+
+        <!-- K8s Master -->
+        <mxCell id="master" value="k8s-master&#xa;192.168.1.60&#xa;2 Go RAM" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;verticalAlign=top;fontStyle=1;fontSize=12;spacingTop=5;" vertex="1" parent="1">
+          <mxGeometry x="80" y="90" width="200" height="320" as="geometry" />
+        </mxCell>
+
+        <!-- Control Plane Title -->
+        <mxCell id="cp-title" value="Control Plane" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="120" y="150" width="120" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- etcd -->
+        <mxCell id="etcd" value="etcd" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="100" y="180" width="70" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- api-server -->
+        <mxCell id="api" value="api-server" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="190" y="180" width="70" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- scheduler -->
+        <mxCell id="sched" value="scheduler" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="100" y="220" width="70" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- controller -->
+        <mxCell id="ctrl" value="controller" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="190" y="220" width="70" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- Portainer -->
+        <mxCell id="portainer" value="Portainer" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="130" y="280" width="100" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- K8s Worker 1 -->
+        <mxCell id="worker1" value="k8s-worker-1&#xa;192.168.1.61&#xa;2 Go RAM" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff9c4;strokeColor=#c9a227;verticalAlign=top;fontStyle=1;fontSize=12;spacingTop=5;" vertex="1" parent="1">
+          <mxGeometry x="340" y="90" width="200" height="320" as="geometry" />
+        </mxCell>
+
+        <!-- ES Node 0 -->
+        <mxCell id="es0" value="Elasticsearch&#xa;node 0" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="380" y="160" width="120" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Kibana 0 -->
+        <mxCell id="kb0" value="Kibana 0" style="shape=hexagon;perimeter=hexagonPerimeter2;whiteSpace=wrap;html=1;fixedSize=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="380" y="280" width="120" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- K8s Worker 2 -->
+        <mxCell id="worker2" value="k8s-worker-2&#xa;192.168.1.62&#xa;2 Go RAM" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff9c4;strokeColor=#c9a227;verticalAlign=top;fontStyle=1;fontSize=12;spacingTop=5;" vertex="1" parent="1">
+          <mxGeometry x="600" y="90" width="200" height="320" as="geometry" />
+        </mxCell>
+
+        <!-- ES Node 1 -->
+        <mxCell id="es1" value="Elasticsearch&#xa;node 1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="640" y="160" width="120" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Kibana 1 -->
+        <mxCell id="kb1" value="Kibana 1" style="shape=hexagon;perimeter=hexagonPerimeter2;whiteSpace=wrap;html=1;fixedSize=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="640" y="280" width="120" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- K8s Worker 3 -->
+        <mxCell id="worker3" value="k8s-worker-3&#xa;192.168.1.63&#xa;2 Go RAM" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff9c4;strokeColor=#c9a227;verticalAlign=top;fontStyle=1;fontSize=12;spacingTop=5;" vertex="1" parent="1">
+          <mxGeometry x="860" y="90" width="150" height="320" as="geometry" />
+        </mxCell>
+
+        <!-- Spare label -->
+        <mxCell id="spare" value="(spare)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=2;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="900" y="220" width="60" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- ES Cluster Arrow -->
+        <mxCell id="es-cluster" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#82b366;strokeWidth=2;dashed=1;" edge="1" parent="1" source="es0" target="es1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="es-cluster-label" value="cluster" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;" vertex="1" connectable="0" parent="es-cluster">
+          <mxGeometry x="0.1" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Kibana HA Arrow -->
+        <mxCell id="kb-ha" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6c8ebf;strokeWidth=2;dashed=1;" edge="1" parent="1" source="kb0" target="kb1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="kb-ha-label" value="HA" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=10;" vertex="1" connectable="0" parent="kb-ha">
+          <mxGeometry x="0.1" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Legend -->
+        <mxCell id="legend" value="Légende" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="460" width="60" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="leg-master" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="40" y="485" width="20" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-master-txt" value="Master (Control Plane)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="65" y="485" width="120" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="leg-worker" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff9c4;strokeColor=#c9a227;" vertex="1" parent="1">
+          <mxGeometry x="200" y="485" width="20" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-worker-txt" value="Workers" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="225" y="485" width="60" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="leg-es" value="" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=5;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="300" y="482" width="20" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-es-txt" value="Elasticsearch" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="325" y="485" width="80" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="leg-kb" value="" style="shape=hexagon;perimeter=hexagonPerimeter2;whiteSpace=wrap;html=1;fixedSize=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="410" y="482" width="25" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg-kb-txt" value="Kibana" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="440" y="485" width="50" height="20" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
