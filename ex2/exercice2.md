@@ -56,4 +56,56 @@ IPs des nodes: 192.168.1.60, 192.168.1.61, 192.168.1.62, 192.168.1.63
 
   Les données sont accessibles ici : http://192.168.1.60:30561/app/discover#/?_g=(time:(from:'2024-06-24T11:39:38.000Z',to:'2024-08-21T13:44:15.000Z'))&_a=(columns:!(),filters:!(),index:'28dc8910-f281-11f0-b96e-1774c22f8ebf',interval:auto,query:(language:kuery,query:''),sort:!(!('@timestamp',desc)))
 
+## Étape 3 – Créez un Dashboard personnalisé avec Kibana
 
+Créer le Dashboard
+
+  1. Menu ≡ → Dashboard
+  2. Create new dashboard
+
+  ---
+  Visualisation 1 : Donut - Répartition des verbes HTTP
+
+  1. Cliquer Create new → Lens (ou Visualization)
+  2. Lens :
+    - Glisse rle champ verb au centre
+    - En haut, change le type en Donut
+  3. Save → Nom : Répartition verbes HTTP
+  4. Coche Add to dashboard
+
+  ---
+  Visualisation 2 : Histogramme - Données envoyées par 12h
+
+  1. Dans le dashboard, clique Create new → Lens (ou Visualization)
+  2. Lens :
+    - Axe X : glisse @timestamp
+    - Axe Y : glisse bytes → choisis Sum
+    - Cliquer sur @timestamp → Interval : 12 hours
+    - Type : Bar vertical
+  3. Save → Nom : Données envoyées par 12h
+
+  ---
+  Visualisation 3 : Histogramme cumulé - Top 5 requêtes par 12h
+
+  1. Create new → Lens (ou Visualization)
+  2. Lens :
+    - Axe X : @timestamp → Interval 12 hours
+    - Axe Y : Count
+    - Break down by : request → Top values → 5
+    - Type : Bar vertical stacked
+  4. Save → Nom : Top 5 requêtes par 12h
+
+  ---
+  Étape 4 : Sauvegarder le Dashboard
+
+  1. Cliquer Save en haut
+  2. Nom : Dashboard Nginx HTTP
+  3. Save
+
+  ---
+  Important : Période de temps
+
+  En haut à droite, cliquer sur le sélecteur de temps et choisis :
+  - Absolute → Jun 24, 2024 to Jun 25, 2024 (ou la plage des logs)
+
+  Ou utilise Last 1 year si les données sont anciennes.
