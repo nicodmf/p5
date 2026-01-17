@@ -1,0 +1,28 @@
+# Proxmox connection
+proxmox_host             = "192.168.1.100"
+proxmox_api_token_id     = "root@pam!terraform"
+proxmox_api_token_secret = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+proxmox_node             = "pve1"
+
+# Template
+template_name = "debian-13-cloud"
+storage_name  = "local-lvm"
+disk_size     = "10G"
+
+# HAProxy node
+haproxy_ip     = "192.168.1.150"
+haproxy_memory = 512
+
+# Nginx nodes
+nginx_ips    = ["192.168.1.151", "192.168.1.152"]
+nginx_memory = 1024
+
+# Network
+network_bridge = "vmbr0"
+vm_netmask     = "24"
+vm_gateway     = "192.168.1.1"
+
+# Cloud-init
+ci_user        = "debian"
+ci_password    = "debian"
+ssh_public_key = "ssh-rsa AAAA... votre_cle_publique"
