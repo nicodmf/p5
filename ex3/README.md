@@ -67,6 +67,35 @@ curl http://haproxy
 curl http://haproxy
 ```
 
+## Étape 3 – Configuration des règles de vérification de l'état de santé
 
+Modifier `terraform/haproxy.cfg` pour ajouter les health checks HTTP :
 
+- `option httpchk GET /` : vérifie via une requête HTTP
+- `http-check expect status 200` : attend un code 200
+- `inter 3s` : vérifie toutes les 3 secondes
+- `fall 3` : 3 échecs consécutifs = serveur DOWN
+- `rise 2` : 2 succès consécutifs = serveur UP
 
+Puis appliquer :
+
+```bash
+cd terraform
+terraform apply
+```
+
+## Étape 4 – Test et vérification de la réaction de HAProxy
+
+Vérifier via http://haproxy et l'interface statistique http://haproxy:8404/stats
+
+```bash
+# Arrêter un serveur web (nginx1 ou nginx2)
+ssh debian@nginx1 "sudo docker stop nginx-hello"
+
+# Le redémarrer
+ssh debian@nginx1 "sudo docker start nginx-hello"
+```
+
+Le serveur passe en DOWN après ~9s (3 × 3s) et revient UP après ~6s (2 × 3s).
+
+Le fichier de configuration haproxy.cfg est disponible ici : [./terraform/haproxy.cfg](./terraform/haproxy.cfg)
