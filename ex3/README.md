@@ -37,6 +37,36 @@ sudo sed -i '/p5ex3/d' /etc/hosts && cat ${path}/terraform/hosts.txt | sudo tee 
 
 L'interface de controle Haproxy a `admin`/`admin` comme identifiants.
 
+## Étape 2 - Configuration du load balancer
+
+Modifier `terraform/haproxy.cfg` pour ajouter :
+- Frontend écoutant sur le port 80
+- Backend avec répartition round-robin
+- Sticky sessions via cookie
+
+Puis appliquer :
+
+```bash
+cd terraform
+terraform apply
+```
+
+### Points de contrôles
+
+| Service  |         URL          |
+|----------|----------------------|
+| HAProxy  | http://haproxy       |
+| HAProxy stats | http://haproxy:8404/stats |
+
+En rafraîchissant http://haproxy, la page reste sur le même backend (sticky session via cookie SERVERID).
+
+Pour tester le round-robin sans sticky session, utiliser curl :
+
+```bash
+curl http://haproxy
+curl http://haproxy
+```
+
 
 
 

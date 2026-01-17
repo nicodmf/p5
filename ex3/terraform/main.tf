@@ -29,8 +29,9 @@ resource "proxmox_vm_qemu" "haproxy" {
   sockets = 1
   memory  = var.haproxy_memory
 
-  agent  = 0
-  scsihw = "virtio-scsi-pci"
+  agent   = 0
+  qemu_os = "other"
+  scsihw  = "virtio-scsi-pci"
 
   disk {
     storage = var.storage_name
@@ -69,8 +70,9 @@ resource "proxmox_vm_qemu" "nginx" {
   sockets = 1
   memory  = var.nginx_memory
 
-  agent  = 0
-  scsihw = "virtio-scsi-pci"
+  agent   = 0
+  qemu_os = "other"
+  scsihw  = "virtio-scsi-pci"
 
   disk {
     storage = var.storage_name
